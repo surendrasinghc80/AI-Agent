@@ -102,12 +102,35 @@ async function main() {
   while (true) {
     const response = await client.chat.completions.create({
       model: "gpt-4.1-mini",
-      // model: "qwen/qwen3-coder:free",
       messages: messages,
     });
 
     const rawContent = response.choices[0].message.content;
-    const parsedContent = JSON.parse(rawContent);
+
+    // Extract JSON from the response (handle cases where there's extra content)
+    let jsonContent = rawContent.trim();
+
+    // Find the first complete JSON object
+    let braceCount = 0;
+    let jsonEnd = -1;
+
+    for (let i = 0; i < jsonContent.length; i++) {
+      if (jsonContent[i] === "{") {
+        braceCount++;
+      } else if (jsonContent[i] === "}") {
+        braceCount--;
+        if (braceCount === 0) {
+          jsonEnd = i + 1;
+          break;
+        }
+      }
+    }
+
+    if (jsonEnd > 0) {
+      jsonContent = jsonContent.substring(0, jsonEnd);
+    }
+
+    const parsedContent = JSON.parse(jsonContent);
 
     messages.push({
       role: "assistant",
