@@ -102,6 +102,7 @@ async function main() {
   while (true) {
     const response = await client.chat.completions.create({
       model: "gpt-4.1-mini",
+      // model: "qwen/qwen3-coder:free",
       messages: messages,
     });
 
